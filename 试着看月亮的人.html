@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>试着看月亮的人</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500&family=Noto+Sans+SC:wght@300;400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f5f0e8;
+  --warm-white: #faf7f2;
+  --parchment: #ede8de;
+  --cinnamon: #c4896a;
+  --cinnamon-light: #d4a688;
+  --cinnamon-pale: #f0dfd4;
+  --gold: #b8974a;
+  --gold-pale: #e8dcc0;
+  --ink: #2c2416;
+  --ink-mid: #4a3e2e;
+  --ink-light: #7a6a55;
+  --ink-faint: #a89880;
+  --moon-0: #d4cfc5;
+  --moon-1: #dcd6c8;
+  --moon-2: #e4dece;
+  --moon-3: #ece7d8;
+  --moon-glow: rgba(232, 220, 180, 0.15);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--warm-white);
+  color: var(--ink);
+  font-family: 'Noto Serif SC', 'EB Garamond', Georgia, serif;
+  font-weight: 300;
+  line-height: 1.9;
+  min-height: 100vh;
+}
+
+.noise-bg {
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── COVER ── */
+.cover {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4rem 2rem;
+  position: relative;
+}
+
+.moon-stage {
+  width: 140px;
+  height: 140px;
+  margin: 0 auto 3rem;
+  position: relative;
+  cursor: pointer;
+}
+
+.moon-body {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 38% 35%, #f0ebdc, #ddd6c0 40%, #c8c0a8 75%, #b8b09a);
+  box-shadow: inset -8px -6px 20px rgba(0,0,0,0.12), inset 4px 3px 12px rgba(255,248,220,0.5);
+  transition: box-shadow 0.8s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.moon-body::before {
+  content: '';
+  position: absolute;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.06);
+  top: 30%; left: 28%;
+  box-shadow: 18px 15px 0 rgba(0,0,0,0.04), 8px 28px 0 8px rgba(0,0,0,0.03);
+}
+
+.moon-glow-ring {
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,220,170,0.12) 0%, transparent 70%);
+  transition: all 0.8s ease;
+  pointer-events: none;
+}
+
+.moon-stage:hover .moon-glow-ring {
+  background: radial-gradient(circle, rgba(232,220,170,0.22) 0%, transparent 70%);
+}
+
+.moon-phase-label {
+  position: absolute;
+  bottom: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-weight: 300;
+}
+
+.cover-eyebrow {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  margin-bottom: 1.2rem;
+}
+
+.cover-title {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  margin-bottom: 1.2rem;
+}
+
+.cover-subtitle {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--ink-light);
+  margin-bottom: 3rem;
+}
+
+.cover-divider {
+  width: 48px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--cinnamon-light), transparent);
+  margin: 0 auto 3rem;
+}
+
+.toc {
+  width: 100%;
+  max-width: 340px;
+  text-align: left;
+}
+
+.toc-item {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--parchment);
+  cursor: pointer;
+  transition: color 0.3s;
+  text-decoration: none;
+  color: var(--ink-mid);
+}
+
+.toc-item:hover { color: var(--cinnamon); }
+
+.toc-act {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  min-width: 48px;
+}
+
+.toc-title {
+  font-size: 0.9rem;
+  flex: 1;
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-faint);
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  animation: float 2.4s ease-in-out infinite;
+}
+
+.scroll-cue::after {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 32px;
+  background: linear-gradient(to bottom, var(--ink-faint), transparent);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(6px); }
+}
+
+/* ── CHAPTER STRUCTURE ── */
+.chapter {
+  padding: 6rem 0 4rem;
+  border-top: 1px solid var(--parchment);
+  position: relative;
+}
+
+.chapter-header {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+
+.chapter-act {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--cinnamon);
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+
+.chapter-title {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 400;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+  margin-bottom: 0.8rem;
+}
+
+.chapter-subtitle {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.1em;
+}
+
+.chapter-epigraph {
+  background: var(--cinnamon-pale);
+  border-left: 2px solid var(--cinnamon-light);
+  padding: 1.2rem 1.6rem;
+  margin: 0 auto 3rem;
+  max-width: 520px;
+  border-radius: 0 4px 4px 0;
+}
+
+.chapter-epigraph p {
+  font-family: 'EB Garamond', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-mid);
+  line-height: 1.75;
+}
+
+.chapter-moon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 2rem;
+  cursor: pointer;
+  position: relative;
+}
+
+/* ── SCENE ── */
+.scene {
+  margin-bottom: 3rem;
+}
+
+.scene-label {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.scene-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--parchment);
+}
+
+.scene-location {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  margin-bottom: 1.4rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--gold-pale);
+  display: inline-block;
+}
+
+/* ── PROSE (screenplay layer) ── */
+.prose {
+  font-size: 1rem;
+  color: var(--ink-mid);
+  line-height: 1.95;
+  margin-bottom: 1.4rem;
+}
+
+.prose em { font-style: italic; }
+
+/* ── DIALOGUE ── */
+.dialogue {
+  margin: 1.6rem 0 1.6rem 2rem;
+  border-left: 1px solid var(--gold-pale);
+  padding-left: 1.2rem;
+}
+
+.dialogue p {
+  font-size: 1rem;
+  color: var(--ink);
+  line-height: 1.85;
+  margin-bottom: 0.5rem;
+}
+
+.dialogue p:last-child { margin-bottom: 0; }
+
+/* ── REALITY LAYER ── */
+.reality-layer {
+  background: var(--cream);
+  border: 1px solid var(--parchment);
+  border-radius: 6px;
+  padding: 1.6rem 2rem;
+  margin: 2.4rem 0;
+  position: relative;
+}
+
+.reality-layer::before {
+  content: '现实层';
+  position: absolute;
+  top: -10px;
+  left: 20px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--ink-faint);
+  background: var(--cream);
+  padding: 0 8px;
+}
+
+.reality-layer p {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-weight: 400;
+  font-size: 0.92rem;
+  color: var(--ink-mid);
+  line-height: 1.85;
+  margin-bottom: 0.8rem;
+}
+
+.reality-layer p:last-child { margin-bottom: 0; }
+
+.reality-layer .speaker {
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* ── DIRECTOR NOTES ── */
+.director-note {
+  background: var(--gold-pale);
+  border: 1px dashed var(--gold);
+  border-radius: 4px;
+  padding: 1.2rem 1.4rem;
+  margin: 1.6rem 0;
+}
+
+.director-note-label {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+}
+
+.director-note p {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 0.88rem;
+  color: var(--ink-mid);
+  line-height: 1.8;
+}
+
+/* ── WECHAT / MESSAGES ── */
+.message-block {
+  background: var(--parchment);
+  border-radius: 8px;
+  padding: 1.2rem 1.4rem;
+  margin: 1.4rem 0;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+.message-title {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  margin-bottom: 0.8rem;
+  text-transform: uppercase;
+}
+
+.message-block table {
+  font-size: 0.88rem;
+  color: var(--ink-mid);
+  line-height: 1.9;
+}
+
+.message-block td:first-child {
+  padding-right: 1.2rem;
+  color: var(--cinnamon);
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+/* ── MOON COMPONENTS ── */
+.mini-moon {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transition: all 0.8s ease;
+  position: relative;
+}
+
+.moon-click-hint {
+  text-align: center;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  margin-top: 8px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.chapter-moon:hover + .moon-click-hint,
+.chapter-moon:focus + .moon-click-hint {
+  opacity: 1;
+}
+
+/* ── FLOATING PHRASE ── */
+.float-phrase {
+  position: fixed;
+  pointer-events: none;
+  font-family: 'EB Garamond', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--cinnamon);
+  opacity: 0;
+  transition: opacity 1s ease;
+  z-index: 100;
+  white-space: nowrap;
+}
+
+/* ── SECTION DIVIDER ── */
+.section-break {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 2.4rem 0;
+  color: var(--ink-faint);
+}
+
+.section-break::before,
+.section-break::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--parchment);
+}
+
+.section-break span {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+/* ── COLOPHON ── */
+.colophon {
+  text-align: center;
+  padding: 6rem 0 4rem;
+  border-top: 1px solid var(--parchment);
+}
+
+.colophon p {
+  font-family: 'EB Garamond', serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--ink-light);
+  line-height: 2;
+}
+
+.colophon .small {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.1em;
+  margin-top: 2rem;
+}
+
+/* ── FADE IN ── */
+.fade-in {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--warm-white); }
+::-webkit-scrollbar-thumb { background: var(--parchment); border-radius: 2px; }
+
+/* ── PRINT / MOBILE ── */
+@media (max-width: 600px) {
+  .page-container { padding: 0 1.2rem; }
+  .dialogue { margin-left: 0.8rem; }
+  .reality-layer { padding: 1.2rem 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="noise-bg"></div>
+
+<!-- COVER -->
+<div class="cover" id="cover">
+  <div class="page-container" style="display:flex;flex-direction:column;align-items:center;">
+    <div class="moon-stage" id="cover-moon" title="点击">
+      <div class="moon-body" id="cover-moon-body"></div>
+      <div class="moon-glow-ring" id="cover-glow"></div>
+      <div class="moon-phase-label" id="cover-moon-label">新月</div>
+    </div>
+
+    <div class="cover-eyebrow">一部正在被写作的小说</div>
+    <h1 class="cover-title">试着看月亮的人</h1>
+    <p class="cover-subtitle">The One Who Tries to See the Moon</p>
+    <div class="cover-divider"></div>
+
+    <nav class="toc">
+      <a class="toc-item" href="#act1">
+        <span class="toc-act">ACT 1</span>
+        <span class="toc-title">偶然与想象：闯进来的美</span>
+      </a>
+      <a class="toc-item" href="#act2">
+        <span class="toc-act">ACT 2</span>
+        <span class="toc-title">较差的爱：除非更接近美</span>
+      </a>
+      <a class="toc-item" href="#act3">
+        <span class="toc-act">ACT 3</span>
+        <span class="toc-title">时装编辑的超能力：关闭眼睛</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="scroll-cue">向下</div>
+</div>
+
+<!-- ════════ ACT 1 ════════ -->
+<div class="chapter" id="act1">
+<div class="page-container">
+
+  <div class="chapter-header fade-in">
+    <div class="chapter-act">ACT 1</div>
+    <h2 class="chapter-title">偶然与想象：闯进来的美</h2>
+    <div class="chapter-subtitle">开场：较差的剧本</div>
+  </div>
+
+  <div class="chapter-epigraph fade-in">
+    <p>"不通过自己穿的衣服说无关主题的话，不'吵'到别人，只是一些基础的礼貌而已。"</p>
+  </div>
+
+  <div class="chapter-moon" id="moon-act1" title="点击月亮">
+    <div class="mini-moon" id="mini-moon-1"></div>
+  </div>
+  <div class="moon-click-hint">点击月亮</div>
+
+  <!-- Reality opening -->
+  <div class="reality-layer fade-in">
+    <p>"没有任何人的生活可以被同一套通识所指导啊。"</p>
+    <p>周五晚上的9:45分，糯糯终于决定打开MacBook后，向一旁的乐哥开口说的第一句关于这次小组作业的话。</p>
+    <p>这两位多年好友，上一次一起做作业，大概可以追溯到小学。今天，在落基山脚下的以工科著名的大学里，在最适合徒步的春天，周五的晚上，他们不得不结伴开始一项小组作业。原因是两个人都选修了一门艺术类课程，这次的小组作业是，以"生活的通识"为主题，创作一篇剧本。</p>
+    <p>"也许并不一定是指导？可能就像你学了这么多年的物理学一样，无论我们是否发现、愿不愿意承认，或者有没有能力观测总结，它就在那儿。"没那么纯工科出身的乐哥这么说。</p>
+    <p>离交作业还有一个周末的时间，为了节省出半天时间去徒步，糯糯于是提议以最方便的、直线的方式完成这个剧本。</p>
+    <p>"所以，先从我最熟悉的物理实验路径开始吧。"</p>
+  </div>
+
+  <!-- Scene 1 -->
+  <div class="scene fade-in">
+    <div class="scene-label">Scene 1</div>
+    <div class="scene-location">新加坡樟宜机场出发大厅</div>
+    <p class="prose">新加坡樟宜机场T3的吸烟室非常大，当然是相较于他们给旅行者留下的对于严格戒烟的力度。汤彼尔买了杯咖啡，离登机时间还早，所以有大把时间在机场闲晃。她已经第五次路过这个吸烟室了，与其说路过，不如说是刻意经过。这次来新加坡，是参加高中同学的婚礼。</p>
+    <p class="prose">她平常不太抽烟，但看着眼前这个明目张胆的吸烟室，竟然有种想要进去抽一根烟的感觉，被禁止的事情这么以这么显眼的方式出现，简直像一种"鼓励"。她想起新娘爸爸苦于在婚礼现场寻找可以抽烟的地方，又不想因此错过一点婚礼细节的滑稽画面。</p>
+    <p class="prose">一旁的许咏新正在让人毫无购买欲望的货架前，认真挑选造型滑稽的冰箱贴。</p>
+  </div>
+
+  <div class="reality-layer fade-in">
+    <p>"这个开场非常好，有点拍《偶然与想象》的日本电影导演滨口龙介的风格。但是，这看上去不像一个剧本，倒有点像那种在机场会买的都市小资小说。我们直奔主题吧，让主角有一个闪亮登场？毕竟我们只有两天时间……"</p>
+  </div>
+
+  <!-- Scene 2 -->
+  <div class="scene fade-in">
+    <div class="scene-label">Scene 2</div>
+    <div class="scene-location">新加坡，一家殖民主义风格的度假酒店餐厅</div>
+    <p class="prose">汤彼尔坐在长方形餐桌的角落，和她一样，这几位被新娘邀请来参加婚礼的，都是同一所高中的同班同学。</p>
+    <div class="dialogue">
+      <p>"竟然没有太多物人是非的感觉。"一位男生说，人还在陆陆续续来。</p>
+      <p>"我们几个在学生时代能成为好朋友，就因为当时我们都还算是同学里挺酷的那种吧。"汤彼尔说。</p>
+    </div>
+    <p class="prose">说话的是汤彼尔中学时最好的朋友，许咏新。她带着一种毫不违和，但又必须被注意到的姿态走过来，坐在汤彼尔旁边的椅子上。</p>
+    <div class="dialogue">
+      <p>"太惊喜了吧，还有人把酷不酷当成一件重要的事！"</p>
+      <p>"小新还是和上学时一样会穿衣服。"另位同学说。</p>
+    </div>
+    <p class="prose">这时汤彼尔才注意到，咏新穿着一件针织背心，牛仔裤，和一双编织皮低跟凉拖，背包是酒店提供的印有这家酒店LOGO的草编托特包，里面装满了各种婚礼彩排的名单、备用花束、拍立得相机之类的东西。</p>
+    <p class="prose">汤比尔以为咏新会像电影里Drama Queen出场一样，给每个人一个夸张的拥抱，再开一些她从高中起就已经非常擅长的玩笑，但实际上她只是坐了下来，然后转头看向汤彼尔。</p>
+    <div class="dialogue">
+      <p>"我怎么不记得我以前很会穿衣服？"</p>
+      <p>"嗯……也不是像时装博主那种会穿，但就是，看上去很……有意思。"</p>
+      <p>"你竟然觉得Loro Piana的小羊绒针织背心有意思！"咏新不太顾得上说话，有人不断过来和她确认名单、要数据卡之类的琐事，但她低着头从包里取名单时，还是露出了被夸到心坎里的笑容。</p>
+    </div>
+    <p class="prose">汤彼尔这时注意到咏新身上那件针织背心，即使在故作高深的昏暗酒店餐厅氛围灯光下，也能看到生动的织金线的点缀。</p>
+    <div class="dialogue">
+      <p>"看到你我突然想起来，我好像忘带明天参加婚礼的礼服了。你有多余的借我吗？"</p>
+    </div>
+  </div>
+
+  <!-- Scene 3 -->
+  <div class="scene fade-in">
+    <div class="scene-label">Scene 3</div>
+    <div class="scene-location">新加坡，度假酒店房间</div>
+    <p class="prose">房间的挑高很显眼，白色木质室内框架和墙壁粗亚麻质地的饰面板相得益彰。</p>
+    <div class="dialogue">
+      <p>"这个酒店的洗护产品竟然是Jo Loves的，Jo Malone的新品牌。"汤彼尔在咏新的房间，试图找一些她认为对方会感兴趣的话题。</p>
+      <p>"不知道唉，但新品牌的名字挺好听。"</p>
+    </div>
+    <p class="prose">彼尔回头看到，咏新已经把一件淡肉桂色的连衣裙铺在床上。</p>
+    <div class="dialogue">
+      <p>"太感谢！忘带礼服被你救了。"</p>
+      <p>"你穿上试试。但是，你为什么不计划带礼服？"还没等彼尔辩解，咏新继续说："你觉得我们都属于酷的那一批人，所以连婚礼都可以穿些T恤就行？"</p>
+      <p>"如果真正酷的话，可能根本不会结婚吧。"彼尔换上这件礼服裙从浴室走出来，随口开了个玩笑，放弃了辩解。</p>
+    </div>
+    <p class="prose">没有计划带礼服，确实是真的。彼尔也没有想过是什么原因，虽然和前男友分手后，她带回家的衣物箱一直懒得拆，但这好像也不是真正的原因。咏新的提问里没有一丝抱怨，但也没有一丝试探，她只是确信彼尔开始就没有打算带礼服的想法。</p>
+    <div class="dialogue">
+      <p>"但没关系，你意识到需要借一条裙子已经非常有进步了。"</p>
+      <p>"这算哪门子进步？"</p>
+      <p>"当然是进步。倒不是说需要以和新娘同级别的要求来对待参加婚礼的穿搭，但按照Dress Code最基本的要求来，是因为我们同意在那个特定的场合，把自己放在并不重要的位子。"</p>
+      <p>"把自己放下来。"彼尔说，好像希望从这句话里体验出什么生活感悟。</p>
+      <p>"没那么深刻，或者说还没有要到那么深刻的阶段。我们遵守婚礼宾客的穿搭要求，就是同意在那个对新娘新郎一生中相当重要的场合里，不多说做其他无关紧要的表达。总之，在婚礼这种场景下，不通过自己穿的衣服说无关主题的话，不'吵'到别人，只是一些基础的礼貌而已。"</p>
+      <p>"我第一次听说衣服还能'吵'到别人。但说实话，你说的我大概可以理解。"</p>
+    </div>
+  </div>
+
+  <div class="reality-layer fade-in">
+    <p>写到这里，糯糯抬头对乐哥说，"我们需要一些对于汤彼尔生活的设定，就是，她遇到了一些困境，但并不是什么大风浪，却活生生地存在一种难以明确表达，隐约地不再容易快乐、被淡淡的迷茫笼罩的感觉。"</p>
+    <p>"你是说类似萨冈《你好忧愁》那种感觉？"乐哥说。</p>
+    <p>我是说，类似我们所有人，我，你，我们大家都有的那种，虽然还在各自生活的轨道里，但都有的那种无法轻易感到振奋，或者欣喜，总之就是缺乏灵感的状态。</p>
+    <p>例如，彼尔在北京的一家环境科技公司工作，刚刚分手，虽然她隐约的不快乐和分手的关系并不大，但重新回归没有他人可能分散她注意力的生活，她感觉应该做些什么，找到一种……新的状态？</p>
+    <p>"那种提振心气，更接近美好的状态。"乐哥说。</p>
+    <p>"对。但现在我们需要找到一种连接的方式，让我们的女主角汤彼尔，能经历一场高中同学咏新带给她的某种课程，关于美的课程。"</p>
+    <p>"我还以为许咏新是主角。"乐哥说。</p>
+    <p>"她当然不是主角，她是……一种幸运的灵感。在我们的主角真正地决定生活可以从本质上有更美好的可能性时，她，或者她代表的一种「经验」，必定会出现。"</p>
+    <p>"所以，就从最俗套的情节开始吧，她邀请咏新帮自己更新衣橱。"</p>
+  </div>
+
+  <!-- Scene 4 -->
+  <div class="scene fade-in">
+    <div class="scene-label">Scene 4</div>
+    <div class="scene-location">新加坡樟宜机场出发大厅</div>
+    <div class="dialogue">
+      <p>"为什么你知道我一开始就没打算带礼服？"同一航班回北京的汤彼尔和许咏新在机场聊天。</p>
+      <p>"你知道减重科大夫除了医术之外，最需要具备的能力是什么吗？识别「我真的没吃太多但就是瘦不下来」的谎话。"</p>
+      <p>"我可能需要你的帮忙，就是我说的，旧的衣服箱子懒得打开，但如果没有新的衣服穿，可能更无聊。"</p>
+      <p>"我已经开始了。从你决定跟我借礼服开始。"</p>
+      <p>"但是……什么人会这么说话，如果不是认识这么多年，可能会让人觉得有点……自大？"</p>
+      <p>"别废话了，我们去吸烟室借一根烟如何？"</p>
+      <p>"不让人有丝毫反感的武断，可能也是我需要跟你学的。"彼尔有点骄傲自己这句巧妙多过反讽的话。</p>
+      <p>"因为我没有恶意，没有恶意，就决不会说出让人感到冒犯的话。我根本不相信沟通的技巧那一套。穿衣服也一样，如果出发点是隐藏自我，伪装成一个更受大众喜欢的样子，那你能得到的最高的评价也只是这套衣服很美，而不是你很美。"</p>
+      <p>"那样的话，起码我是个好模特。"</p>
+      <p>"你太可爱了！虽然我能感觉到你这句话更多的是讽刺我的理论，但是，你真的有脱口秀演员那种抓住punchline的天赋！"</p>
+    </div>
+  </div>
+
+  <div class="reality-layer fade-in">
+    <p>等等……盯着电脑屏幕的乐哥说。"咏新只想说出自己的理论，但对于任何反驳，一点也不想辩解？这是她的主角光环嘛？类似《在路上》的杰克凯鲁亚克那样，疯疯癫癫地说一些深刻的道理，但从不辩解。"</p>
+    <p>"不是的，辩解太费精力了，已经凌晨1点了，我们才写了第一幕。"</p>
+  </div>
+
+</div>
+</div>
+
+<!-- ════════ ACT 2 ════════ -->
+<div class="chapter" id="act2">
+<div class="page-container">
+
+  <div class="chapter-header fade-in">
+    <div class="chapter-act">ACT 2</div>
+    <h2 class="chapter-title">较差的爱：除非更接近美</h2>
+  </div>
+
+  <div class="chapter-epigraph fade-in">
+    <p>"绿色还是绿色，但绿色已经不是以前的绿色了。"</p>
+  </div>
+
+  <div class="chapter-moon" id="moon-act2" title="点击月亮">
+    <div class="mini-moon" id="mini-moon-2"></div>
+  </div>
+  <div class="moon-click-hint">点击月亮</div>
+
+  <!-- Scene 1 -->
+  <div class="scene fade-in">
+    <div class="scene-label">Scene 1</div>
+    <p class="prose">直到北京春天的柳絮让汤彼尔的过敏性鼻炎又犯了的时候，她才想到原来离新加坡的行程已经过去了快一个月。</p>
+    <p class="prose">在汤彼尔的记忆里，北京是一个几乎没有春天的城市，所以她的衣橱里，也只有对于这个季节一些"对付一下就过去了"的敷衍。几场并不常见的雨后，周一的早上，当彼尔站在衣柜前，找不到一件可以穿出门的衣服时，她才意识到这个春天似乎有点出乎意料地漫长了。</p>
+  </div>
+
+  <div class="reality-layer fade-in">
+    <p>"这个场景也不太像剧本能拍出来的内容呀。"乐哥说。</p>
+    <p>"优秀的导演总有办法！"糯糯说。然后突然笑了起来："天哪我是不是已经拥有了编剧的基础职业'素养'——把模糊的镜头描述甩给导演去创作。"</p>
+    <p>"嗯……因为我并不觉得彼尔——如果她是我这种性格的话，会认为回到北京后立刻开启她的「美育课」，有什么太大的必要。"</p>
+    <p>"没错，我们要尊重所有想要更好的念头升起，但又不可避免地落下，直到另外的生活的提示出现，才再次决定需要对这个绕不过去的问题做点什么的行动的出现。"</p>
+    <p>"而且这种循环往复一定不会只有一次，我们这样写，已经是在赶时间啦。"</p>
+  </div>
+
+  <div class="scene fade-in">
+    <div class="message-block">
+      <div class="message-title">微信</div>
+      <p style="font-family:'Noto Sans SC',sans-serif;font-size:0.9rem;color:var(--ink-mid);line-height:1.8;">"你有空这周末帮我挑几件衣服嘛？"<br>彼尔给许咏新发了微信。<br>"今天下班如何？不然你这几天穿什么。"<br>彼尔对她的提议丝毫不意外。</p>
+    </div>
+  </div>
+
+  <!-- Scene 2 -->
+  <div class="scene fade-in">
+    <div class="scene-label">Scene 2</div>
+    <div class="scene-location">北京，某写字楼大堂</div>
+    <p class="prose">从办公室走出来时，咏新已经坐在了彼尔写字楼大堂的圆凳上，正在翻一本关于环境科技工程的刊物。这是彼尔所在的这家公司的内部期刊。彼尔注意到咏新今天的穿着，是从她那件浅驼灰粽的硬棉麻西装外套开始——咏新在外套里面穿了一件颜色甚至有点幼稚的浅鹅黄色衬衫，下面穿了一条轮廓相当夸张的深棕色硬质阔腿裤。</p>
+    <div class="dialogue">
+      <p>"如果我当杂志编辑时，知道自己是要做出这种效果的内容，我可能连一周都撑不过。"这是咏新看到彼尔走过来，站起来迎上前说的第一句话。</p>
+      <p>"可能学术期刊并不在乎美丑吧。"咏新随口说。</p>
+      <p>"没有人不在乎美丑。"</p>
+      <p>"你错了，大部分人生活里需要焦虑的事情比一本杂志好不好看重要太多。"</p>
+      <p>"如果我说所有让我们焦虑的事情，也许都不是真正必要的，希望你不要觉得我偷换了概念。"</p>
+      <p>"那我重新说一遍，所有让我们焦虑的事情，它们的重要性都被高估了。"</p>
+    </div>
+  </div>
+
+  <!-- Scene 3 -->
+  <div class="scene fade-in">
+    <div class="scene-label">Scene 3</div>
+    <div class="scene-location">北京，综合商场</div>
+    <p class="prose">因为下班有点晚，她们决定去咏新公司附近的综合商场里逛逛。这是国内城市里最常见的那种商场，B1是各种餐饮或者超市，服装层大多是一些名不见经传的品牌。</p>
+    <div class="dialogue">
+      <p>"我平时来这儿也只会去逛逛优衣库之类的。"彼尔一进去就说。</p>
+      <p>"那就优衣库吧。不过我不大爱逛街，所以我们速战速决吧。"</p>
+    </div>
+    <p class="prose">这句话竟然是从咏新嘴里说出来的，彼尔虽然惊讶，但听到这句话时还是松了一口气。如果连咏新都不爱逛街的话，究竟是谁爱逛街？</p>
+  </div>
+
+  <div class="reality-layer fade-in">
+    <p>"虽然我们没必要写出像类似《疯狂愚蠢的爱》里面那种脱胎换骨的变装镜头，疯狂刷信用卡啦、每次从试衣间走出来就是一个新的形象之类的；虽然我们的主角抱着'生活中大部分事情都比好看更重要'的态度。但，彼尔或多或少也会对这次购物有些期待吧？"乐哥说。</p>
+    <p>"我敢向你保证，我已经束手无策了。改造的部分，完全超出了我的知识范围。"糯糯说话，两个人突然止不住地大笑起来。</p>
+    <p>"相对于凭空去学习一些时尚知识，把我们更擅长的东西想办法运用进来，可能更现实一些。"</p>
+    <p>"真的要走到把物理学硬扯进这个剧本里那一步吗？"</p>
+    <p>"不一定是物理学，比如，你自己就很美啊，你肯定有你对美的理解。"</p>
+    <p>"我很美？你觉得一个在周五晚上，戴着深度近视眼镜，穿着白天健身没来得及换的T恤和校服裤子，期待也许这周末可以有时间洗个澡的我，美？"</p>
+    <p>"我不觉得我应该完美，如果完美是美的最高追求的话。我已经够累了。"</p>
+    <p>"较美，不是完美吧？不过我突然有点想听咏新会怎么回应你这番话。"</p>
+  </div>
+
+  <!-- Scene 4 -->
+  <div class="scene fade-in">
+    <div class="scene-label">Scene 4</div>
+    <div class="dialogue">
+      <p>"怎么个速战速决法？"彼尔问。</p>
+      <p>"嗯……你最常穿的那种基础款T恤，我们买它五六个不同颜色然后走人，如何？"</p>
+      <p>"那我明天还是没有衣服穿。"</p>
+      <p>"外套的话，就在你衣柜里找出一件类似我身上这件西装夹克？你肯定有。反正到了办公室里，外套也只是搭在椅背上而已。"</p>
+    </div>
+    <p class="prose">虽然这个主意听上去没什么醍醐灌顶的新意，但为了不太在这个令人沮丧的商场里多待，彼尔还是同意了。彼尔熟练地在货架上找到了女士T恤所在的位置，并且快速找到了M码目前有的所有颜色——一共五件。</p>
+    <div class="dialogue">
+      <p>"周一晚上在优衣库买五件同款式的T恤，我的生活还能更可悲一点嘛。"等待付款时，彼尔自嘲道。</p>
+    </div>
+
+    <div class="message-block" style="margin-top:1.4rem;">
+      <div class="message-title">无聊T恤计划 V2</div>
+      <table>
+        <tr><td>周二</td><td>黄色</td><td style="padding-left:1rem;color:var(--ink-faint);font-size:0.82rem;">成熟</td></tr>
+        <tr><td>周三</td><td>绿色</td><td style="padding-left:1rem;color:var(--ink-faint);font-size:0.82rem;">性感</td></tr>
+        <tr><td>周四</td><td>粉色</td><td style="padding-left:1rem;color:var(--ink-faint);font-size:0.82rem;">勇敢</td></tr>
+        <tr><td>周五</td><td>红色</td><td style="padding-left:1rem;color:var(--ink-faint);font-size:0.82rem;">平静</td></tr>
+        <tr><td>周六/日</td><td>白色</td><td style="padding-left:1rem;color:var(--ink-faint);font-size:0.82rem;">可爱</td></tr>
+      </table>
+    </div>
+
+    <div class="dialogue" style="margin-top:1.4rem;">
+      <p>"这是什么连线题吗？"彼尔回她。因为最后一列的描述，和同一行的颜色没有一点关系。</p>
+      <p>"哈哈哈，这是一个突兀的请求。如果不太麻烦的话，在你穿上某个特定颜色的T恤那天，试着想办法把这件衣服和后面的词联系起来。"</p>
+    </div>
+    <p class="prose">有点老套，彼尔想。像那种黔驴技穷但又想别出心裁的美术老师会干的事情。</p>
+  </div>
+
+  <!-- Scene 5-7 condensed -->
+  <div class="scene fade-in">
+    <div class="scene-label">Scene 5 — 6 — 7</div>
+    <p class="prose">回到家后，彼尔把新买的T恤扔进了洗衣机，倒不是多期待穿上它们，只是目前除了咏新的提议——一件百搭的外套，搭配每天不同颜色的T恤，似乎是唯一一个可以侥幸熬过这个多余出来的春天的方式。北京的春天应该挣扎不了几天了吧，她想。</p>
+    <p class="prose">周六，正在追着番剧《pop子和pipi美的日常》的彼尔，收到了咏新发来的"再把它们打乱穿一周吧"的信息。</p>
+    <div class="dialogue">
+      <p>"Hope you're going somewhere."</p>
+      <p>对方迅速发了一个表情包：那个经典的写着"Everything"的纸条被压在电脑Control键的memo。</p>
+    </div>
+    <p class="prose">因为上午她刚把包括居家服在内的衣服都扔进洗衣机，所以的确只剩下被咏新标注为"可爱"的白色T恤。不知道是因为对打工人来说，周末就是可爱的，还是眼前的番剧，或者是咏新那个幼稚的表情包，白色——可爱？她懒得多想，任由这个奇怪的念头在大脑较为薄弱的区域扎根。</p>
+  </div>
+
+  <!-- Scene 8 -->
+  <div class="scene fade-in">
+    <div class="scene-label">Scene 8</div>
+    <div class="scene-location">北京，地铁换乘站</div>
+    <p class="prose">再次见到咏新，是彼尔把外套还给她的周四中午。咏新竟然戴了一顶棕花呢贝雷帽，穿了一件快长到膝盖的同质地西服背心——彼尔觉得眼前的人是电视剧版福尔摩斯身边的华生coser。</p>
+    <div class="dialogue">
+      <p>"因为你之前说到焦虑。记得吗，在我翻你们内刊的时候。"华生说，嘴角露出一抹不易察觉的自豪的笑。</p>
+      <p>"这跟我穿不同颜色的T恤有什么关系吗？"夏洛克说。</p>
+      <p>"当然有，比如绿色对你来说可能已经不是之前的绿色了。但绿色仍然还是绿色。"</p>
+    </div>
+    <p class="prose">华生说完，又变回了咏新——她对自己刚才的简短表演相当满意。</p>
+    <div class="dialogue">
+      <p>"你说的也许有点道理。但说实话，我真的只是想穿得更好看一点。你有什么快速穿搭好看的建议吗？类似短视频里不会被划走的那种。"</p>
+      <p>"不会被划走……那这个开场如何——先戒掉点什么，比买一堆漂亮衣服，性价比更高，起效更快。"</p>
+      <p>"戒掉？类似控糖可以延缓皮肤衰老那种理论？"</p>
+      <p>"如果说戒掉什么能更美，相比于糖分或者淀粉，我想应该是戒掉评论。"</p>
+    </div>
+    <div class="dialogue">
+      <p>"但别怕判断，它也不是什么万恶的东西，起码判断自己脑海中的思绪是基于经验的评价，还是一种自然而然的……美的流动，是有必要练习的一种能力。"</p>
+      <p>"流动？类似什么有超强渗透力的液体？"彼尔努力回忆化学课上那些危险又神奇的催化剂之类的东西。</p>
+      <p>"完全正确。一种流动的液体，只要一点点，流动到我们已经固化的某种执着里——那种让我们产生焦虑但又认为不得不去做的事，那种固执，就会产生松动。"</p>
+      <p>"流动的美，是让那个让人讨厌的焦虑质变成一些其他的什么的催化剂。"理科思维的彼尔试图把这段新奇的描述总结成一个可以记住的公式。</p>
+      <p>"是的，在你确信并且允许较美的念头，在你将要对眼前的事做出判断前，优先进入你思维时，绿色还是绿色，但绿色已经不是以前的绿色了。"</p>
+    </div>
+  </div>
+
+  <div class="reality-layer fade-in">
+    <p>"某种程度上这就是观测效应了。"糯糯盯着屏幕，露出在实验室做观测小结时那种老练的确信感。</p>
+    <p>"彼尔应该已经开始意识到，咏新是一个严格的物理实验者。"乐哥说，因为他也是刚刚才意识到，与其是说写出来，糯糯是在用自己最熟练的实验方式推演出来这些内容。</p>
+    <p>"她还不想意识到，起码在此刻，咏新如果只是她穿得漂亮又有点肤浅的老同学，也许粒子暂时就还不会坍缩。"再晚一点吧，糯糯想，她第一次对汤彼尔有了一些怜悯。</p>
+  </div>
+
+  <div class="scene fade-in">
+    <div class="dialogue">
+      <p>"试图完美的想法没有任何错，让我们焦虑的永远是模糊不清的东西。即使在我们学到的、经验到的各类人里，根本没有一个所谓完美的范本，我们还是执着地追求完美，那我不得不认为这根本和追求美毫不相关，只是我们那种永远要责怪点什么、永远不满足于此刻的心理在起作用。"</p>
+      <p>"这真是最差的心理医生才会说的话——把所有问题的逻辑远点归结到患者身上。"她必须说点什么打断咏新的话。</p>
+      <p>"再说了，没有人会蠢到想刻意怪自己。"彼尔说出这句话的声音逐渐变弱了一些，因为说出口的那一刻，她意识到「刻意怪自己」这件事，根本就是她这个聪明绝顶的量子物理系硕士每时每刻在做的事。</p>
+      <p>"但我们对自己那么差的目的是什么啊？"彼尔仍然还希望从动机上找出一丝漏洞。</p>
+      <p>"目的是掩盖我们深知应该爱自己，但相较于如何才能真正去爱自己的未解之谜，选择去纠正或者干脆抛弃眼前这个版本的自己，更方便一点。但这真的不怪我们，我们能学到的关于爱的经验，都夹杂着期待、要求、条件、交换、评价等等等等。我们是好学生，但拼了命也只能学到一些较差的爱。"</p>
+      <p>"较差的爱……"彼尔说。</p>
+      <p>"接近美，可能是一种方法。就是之前说的，让更想接近美的感觉时时刻刻地更迫切一些，训练自己，让它在其他的判断之前，先流动到我们的眼前。"</p>
+      <p>"幸好你的非科学理论并不排斥其他实验路径的存在。"</p>
+      <p>"这是个很高的评价，但……"</p>
+      <p>"但我们应该戒掉评价。"彼尔还是迅速想到了脱口秀式call back似的回应。</p>
+    </div>
+    <div class="dialogue" style="margin-top:1rem;">
+      <p>"比如你觉得这个延长版的春天，不在你的计划里，所以你每一天都抱着对付一下的感觉。但如果你在尽量让自己接近美——你一定会选择先接受——无论长短——这个春天就是在眼前的事实，而不是对付。对付……是一种有点消极的对抗动作，但实际上我们经常对付当下，认为某一个我们准备完备、温度光线背景音乐都完美的那一天才值得认真过。"</p>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ════════ ACT 3 ════════ -->
+<div class="chapter" id="act3">
+<div class="page-container">
+
+  <div class="chapter-header fade-in">
+    <div class="chapter-act">ACT 3</div>
+    <h2 class="chapter-title">时装编辑的超能力：关闭眼睛</h2>
+  </div>
+
+  <div class="chapter-epigraph fade-in">
+    <p>"美从来不是关于完美的，因为想呈现一种完美，从方法上，不一定不能做到。但之后要还信用卡。"</p>
+  </div>
+
+  <div class="chapter-moon" id="moon-act3" title="点击月亮">
+    <div class="mini-moon" id="mini-moon-3"></div>
+  </div>
+  <div class="moon-click-hint">点击月亮</div>
+
+  <!-- Scene 1 -->
+  <div class="scene fade-in">
+    <div class="scene-label">Scene 1</div>
+    <div class="dialogue">
+      <p>"我再确定一下，你说的是接近美，但不是完美，对吧？"</p>
+      <p>"是的，美从来不是关于完美的，因为想呈现一种完美，从方法上，不一定不能做到。但之后要还信用卡。"</p>
+      <p>"你不是来真的吧！"彼尔几乎是喊道。</p>
+    </div>
+    <p class="prose">还在一本正经地谈美的咏新快速脱掉了外套，站在柜台边，套上了销售小姐拿过来的衣服。虽然里面还有一件薄薄的打底，但这个直接脱掉套头衫的动作，还是挺刺眼的。</p>
+    <div class="dialogue">
+      <p>"我们去吃饭吧，我已经很多年没在商场待这么久了。"咏新迅速为身上那件米灰色拉链薄帽衫结了账。</p>
+    </div>
+  </div>
+
+  <div class="reality-layer fade-in">
+    <p>周六，糯糯和乐哥又不得不坐在自习室的角落里。乐哥写下新一章的开头时，糯糯笑道："看得出编剧真的很想逃离购物场景。"</p>
+    <p>"哈哈，吃点什么呢？"乐哥问，他当然指得是幸运的彼尔，而不是来之前在便利店买了速食饭团的可怜编剧们。</p>
+    <p>"日料吧。真想吃一顿日料！踏踏实实坐在餐厅里，花两个小时吃一顿饭。"糯糯说。</p>
+    <p>昨晚写到了凌晨五点，虽然早上闹钟响的时候，糯糯竟然有那么一两秒钟，对今天彼尔将要经历什么有点期待。但此刻自习室的她，刚刚匆忙灌下去的咖啡似乎还没起效。"不过，她们为什么突然去逛街了？"她问出这句的时候，已经下意识把头发的抓夹摘下来了，乐哥非常熟悉这个动作，这是糯糯每次想小睡一会儿的信号。</p>
+    <p>"兄弟，我们经济学研究人类行为时，有一个相当浪漫的方法，自然实验法（Natural Experiment），就是去观察生活自己制造的实验，而不是研究者设计一个固定变量的实验。"</p>
+    <p>"这个购物的剧情难道不是你设计出来的？"</p>
+    <p>"当然啦在这里我首先是编剧，但相比于费劲去合理化这个剧情，我更好奇作一个经济系学生，我能研究点什么出来。"</p>
+    <p>"保持好奇是好的。45分钟后叫醒我。"几乎是说完这句话的同时，糯糯靠在颈枕上睡着了。</p>
+  </div>
+
+  <!-- Scene 2 -->
+  <div class="scene fade-in">
+    <div class="scene-label">Scene 2</div>
+    <div class="scene-location">北京，日料店</div>
+    <div class="dialogue">
+      <p>"你知道什么很滑稽吗？"等待上菜时，彼尔开口说。"那天我点开《老友记》想重温一会儿，竟然发现弹幕上很多人在各种情节里生气。如果想故意找点让人生气的东西随便评论一番作为发泄，干嘛不去看看全球新闻什么的。"</p>
+    </div>
+    <p class="prose">彼尔觉得今天的咏新格外地安静，至少她以为她无意间表露出的对于咏新之前关于戒掉评论的说法赞同，会让她多说点什么。</p>
+    <p class="prose">彼尔几口吃完了加入了一点日式沙拉酱的生菜丝。</p>
+    <div class="dialogue">
+      <p>"明明只是生菜而已，但就是比自己弄的沙拉更好吃，可能是真的饿了。"她说。</p>
+      <p>"但是话说，它确实很好吃。"咏新说。</p>
+    </div>
+  </div>
+
+  <div class="reality-layer fade-in">
+    <p>周日晚上的菜上得出奇的慢，彼尔感觉离开胃前菜被吃完已经过去了很久，她从包里拿出了最近在读的书《穷查理宝典》英文版。"随便拿了一本英文书，就当复习英语了。"彼尔撒了一个谎。实际上这本书是前男友之前送给她的。她很喜欢芒格，但不怎样想承认自己爱读这种会出现在机场畅销榜的书。</p>
+    <p>"但是，为什么咏新就是不想开口深谈点什么呢？"乐哥想，然后他退了一步："为什么他会认为彼尔此刻很希望咏新能开口。"</p>
+    <p>因为她想反驳。周日晚上的八点，是彼尔最讨厌的时间，她必须要反驳点什么，必须要制造一些冲突，好让她不必赤裸裸地面对这个残忍的时间。</p>
+    <p>有点写不下去的乐哥，随手翻着桌上他和糯糯的剧本课笔记。</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;">
+      <div style="background:var(--warm-white);border:1px solid var(--parchment);border-radius:4px;padding:1rem;">
+        <div style="font-size:10px;letter-spacing:0.12em;color:var(--cinnamon);margin-bottom:0.6rem;font-family:'Noto Sans SC',sans-serif;">糯糯的笔记</div>
+        <p style="font-size:0.85rem;line-height:1.8;color:var(--ink-mid);font-family:'Noto Sans SC',sans-serif;"><del style="color:var(--ink-faint);">礼貌</del><br><del style="color:var(--ink-faint);">对完美的不懈追求</del><br>刻意训练后的包容</p>
+        <p style="font-size:0.82rem;color:var(--ink-faint);margin-top:0.6rem;font-family:'Noto Sans SC',sans-serif;">最不会写的剧本：<br>几个变美的镜头就能彻底改变人生</p>
+      </div>
+      <div style="background:var(--warm-white);border:1px solid var(--parchment);border-radius:4px;padding:1rem;">
+        <div style="font-size:10px;letter-spacing:0.12em;color:var(--gold);margin-bottom:0.6rem;font-family:'Noto Sans SC',sans-serif;">乐哥的笔记</div>
+        <p style="font-size:0.85rem;line-height:1.8;color:var(--ink-mid);font-family:'Noto Sans SC',sans-serif;"><del style="color:var(--ink-faint);">对市场经济原理的应用能力</del><br><del style="color:var(--ink-faint);">Open-minded</del><br>不吃深加工食物</p>
+        <p style="font-size:0.82rem;color:var(--ink-faint);margin-top:0.6rem;font-family:'Noto Sans SC',sans-serif;">最不会写的剧本：<br>《穿Prada的女魔头》</p>
+      </div>
+    </div>
+
+    <p style="margin-top:1rem;">"不吃深加工食物，在这儿真的帮不上什么忙。"乐哥对自己抖出的那句机灵失去好感……然后他的视线落在了糯糯的答案1上：「刻意训练的包容」。</p>
+    <p>彼尔翻到了《穷查理宝典》另一页，这时菜也陆陆续续端上来了：</p>
+    <p style="font-family:'EB Garamond',serif;font-style:italic;color:var(--ink-light);padding:0.8rem 1rem;border-left:2px solid var(--gold-pale);">You have to learn all the big ideas in the key disciplines in a way that they're in a mental latticework in your head and you automatically use them for the rest of your life.</p>
+  </div>
+
+  <div class="scene fade-in">
+    <div class="dialogue">
+      <p>"周日的晚上是世界上最可怕的时间。"彼尔决定再直白一点。</p>
+      <p>"起码比逛了一天空手回去的周日晚上好那么一点。"</p>
+      <p>"也不是什么很激动人心的单品。"彼尔想到她们实际上没在商场待多久，而且其中大部分时间花在了一些居家服和休闲服装的店里。</p>
+      <p>"因为我们都不爱逛街。"咏新露出有点坏坏的笑，她们都想到了她飞速脱掉外套的样子。</p>
+      <p>"我明白，如果我把每天和漂亮衣服打交道变成工作，做个几年，我也早没新鲜感了。"</p>
+      <p>"有可能，但让我没那么大兴趣的不是衣服，是商场的陈列里，美的密度太低了。请想象一下我之前每天要面对的……剂量。"</p>
+    </div>
+    <p class="prose">彼尔甚至有点欣慰地笑了下，她敢保证，如果咏新此刻像电视剧里那种"时尚女魔头"，只要看到漂亮衣服就会两眼放光高喊Amazing之类的话，她宁愿回去独自面对周日夜晚。</p>
+    <div class="dialogue">
+      <p>"那真的很谢谢你，愿意硬着头皮陪我逛街。"</p>
+      <p>"我有自己的偷懒办法。"咏新再次露出接下来有大事要讲的那种故作神秘的憨笑。</p>
+      <p>"我大部分时间没用眼睛，当然不是真的闭着眼睛逛街什么的。"她摸了摸除了吃饭时间外从没摘下的墨镜，墨绿色眼镜腿上金色LOEWE的LOGO显眼到几乎像是自嘲。</p>
+      <p>"我没必要为了明知道不美的东西费眼睛，如果有什么值得自豪的事情，我觉得是我可以像戴上降噪耳机一样，关闭视觉的某一个部分。如果对方的动机——比如服装店的陈列、那种讨好式的设计，目的并不是想呈现出美，而只是迫切地想用一种肤浅的方式赚到我的钱的话，我实在没必要给出任何回应。"</p>
+      <p>"看到而已，又不是一定要回应。"彼尔说。</p>
+      <p>"观看，就一定有回应。那种被动的观看所产生的下意识的回应，比《发条橙》里那种强制掰开你的眼睛让你看一些恐怖的东西更危险，起码有意识时，还能有意识地稍加自我过滤。"</p>
+      <p>"被动地接受不那么美的东西，比应对明目张胆的丑恶，更防不胜防，但'法术伤害'也能清空血槽啊朋友。"</p>
+      <p>"还是真这么回事。"彼尔根本不想反驳。她确认这种时刻，比她从任何反驳中带来的短暂兴奋都更加舒坦。</p>
+      <p>"如果没有过去的一周，也没有接下来的周一，只是这一刻的——"咏新看了看手机上的时间，"4月19日，周日，21:50，听上去也没有那么……可怕吧？"</p>
+      <p>"看来我的每一周，都承受了很多'法伤'，然后……"</p>
+      <p>"然后它们变成了一些确定的判断，让此刻，被下一周一定会同样令人不适的确定，变成了最无辜的受害者。"咏新说。</p>
+    </div>
+  </div>
+
+  <div class="reality-layer fade-in">
+    <p>"但又能怎样呢，彼尔还是将要独自面对那个无辜的时刻。"乐哥写不下去了。不过幸好，糯糯睡醒了。</p>
+  </div>
+
+</div>
+</div>
+
+<!-- COLOPHON -->
+<div class="colophon">
+<div class="page-container">
+  <div class="chapter-moon" id="moon-end" style="margin-bottom:2rem;" title="点击月亮">
+    <div class="mini-moon" id="mini-moon-end"></div>
+  </div>
+  <p>剧本写完了。</p>
+  <p>她试着抬头看了一眼。</p>
+  <p style="margin-top:1.5rem;font-size:0.95rem;color:var(--ink-faint);">她背上包，出门。落基山的春天。一个人走。</p>
+  <div class="small">《试着看月亮的人》· 未完成稿 · 2025</div>
+</div>
+</div>
+
+<script>
+const moonPhases = [
+  { label: '新月', fill: 'radial-gradient(circle at 50% 50%, #2a2820, #1a1810)', glow: 0 },
+  { label: '娥眉月', fill: 'radial-gradient(ellipse at 72% 42%, #e8dfc8, #c8bfa8 30%, #1a1810 55%)', glow: 0.06 },
+  { label: '上弦月', fill: 'radial-gradient(ellipse at 65% 45%, #ede4cc, #d4cbb0 40%, #1a1810 60%)', glow: 0.1 },
+  { label: '盈凸月', fill: 'radial-gradient(ellipse at 55% 45%, #f0e8d0, #d8d0b8 55%, #2a2820 75%)', glow: 0.14 },
+  { label: '满月', fill: 'radial-gradient(ellipse at 38% 35%, #f0ebdc, #ddd6c0 40%, #c8c0a8 75%, #b8b09a)', glow: 0.22 }
+];
+
+let currentPhase = 0;
+
+function getMoonStyle(phaseIdx) {
+  return moonPhases[phaseIdx];
+}
+
+function applyMoon(el, glowEl, labelEl, phaseIdx) {
+  const p = moonPhases[phaseIdx];
+  el.style.background = p.fill;
+  el.style.boxShadow = `inset -4px -3px 12px rgba(0,0,0,0.15), inset 2px 2px 8px rgba(255,248,220,0.4), 0 0 ${40 + phaseIdx*20}px rgba(232,220,170,${p.glow})`;
+  if (labelEl) labelEl.textContent = p.label;
+  if (glowEl) glowEl.style.background = `radial-gradient(circle, rgba(232,220,170,${p.glow*1.2}) 0%, transparent 70%)`;
+}
+
+// Cover moon
+const coverMoonBody = document.getElementById('cover-moon-body');
+const coverGlow = document.getElementById('cover-glow');
+const coverLabel = document.getElementById('cover-moon-label');
+applyMoon(coverMoonBody, coverGlow, coverLabel, 0);
+
+document.getElementById('cover-moon').addEventListener('click', function() {
+  currentPhase = (currentPhase + 1) % moonPhases.length;
+  applyMoon(coverMoonBody, coverGlow, coverLabel, currentPhase);
+  spawnPhrase(this, moonPhases[currentPhase].label);
+  syncChapterMoons();
+});
+
+function syncChapterMoons() {
+  const moons = [
+    { el: document.getElementById('mini-moon-1'), phase: Math.min(1, currentPhase) },
+    { el: document.getElementById('mini-moon-2'), phase: Math.min(3, currentPhase + 1) },
+    { el: document.getElementById('mini-moon-3'), phase: Math.min(4, currentPhase + 2) },
+    { el: document.getElementById('mini-moon-end'), phase: 4 }
+  ];
+  moons.forEach(m => {
+    if (m.el) applyMoon(m.el, null, null, Math.min(m.phase, 4));
+  });
+}
+syncChapterMoons();
+
+// Chapter moons — each click advances that chapter's moon
+const chapterMoonIds = ['moon-act1','moon-act2','moon-act3','moon-end'];
+const chapterMoonBodyIds = ['mini-moon-1','mini-moon-2','mini-moon-3','mini-moon-end'];
+const chapterPhases = [1, 2, 3, 4];
+
+chapterMoonIds.forEach((id, i) => {
+  const container = document.getElementById(id);
+  if (!container) return;
+  container.addEventListener('click', function() {
+    const body = document.getElementById(chapterMoonBodyIds[i]);
+    const p = moonPhases[chapterPhases[i]];
+    body.style.background = p.fill;
+    body.style.boxShadow = `inset -4px -3px 12px rgba(0,0,0,0.15), 0 0 ${40 + chapterPhases[i]*20}px rgba(232,220,170,${p.glow})`;
+    spawnPhrase(container, phrases[Math.floor(Math.random() * phrases.length)]);
+  });
+});
+
+// Floating phrases
+const phrases = [
+  '试着看', '观测改变结果', '较美的可能', '再晚一点坍缩吧',
+  '法术伤害也能清空血槽', '绿色还是绿色', '美的密度',
+  '戒掉评论', '接近美', '较差的爱', '不吵到别人', '你很美'
+];
+
+function spawnPhrase(anchor, text) {
+  const el = document.createElement('div');
+  el.className = 'float-phrase';
+  el.textContent = text;
+  const rect = anchor.getBoundingClientRect();
+  el.style.left = (rect.left + window.scrollX + Math.random() * 60 - 10) + 'px';
+  el.style.top = (rect.top + window.scrollY - 30 + Math.random() * 20) + 'px';
+  document.body.appendChild(el);
+  requestAnimationFrame(() => { el.style.opacity = '1'; });
+  setTimeout(() => { el.style.opacity = '0'; }, 2200);
+  setTimeout(() => el.remove(), 3400);
+}
+
+// Fade in on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
